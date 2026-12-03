@@ -152,9 +152,9 @@ const artF=new THREE.Mesh(aGeo(false),aMat(THREE.FrontSide)),artB=new THREE.Mesh
 {const eg=new THREE.ExtrudeGeometry(aShape,{depth:.054,bevelEnabled:false,curveSegments:10});eg.rotateX(-Math.PI/2);eg.translate(0,-.027,0);art.add(new THREE.Mesh(eg,new THREE.MeshStandardMaterial({color:0x1b1a17,roughness:.5})),artF,artB)}
 function backW(a){const[c,x]=cv(1600,900);const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,a.c[3]);g.addColorStop(1,a.c[0]);x.fillStyle=g;x.fillRect(0,0,1600,900);
  for(let i=0;i<5000;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.07})`;x.fillRect(Math.random()*1600,Math.random()*900,2,2)}
- x.fillStyle='rgba(255,246,230,.92)';x.font='italic 80px Georgia,serif';x.fillText(a.n,90,150);x.font='24px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.6)';x.fillText('D’CLAIR LITTLE RECORD STORE',90,200);
- a.sides.forEach((s,si)=>{if(!s.length)return;const X=90+si*770;x.font='24px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.55)';x.fillText('SIDE '+'AB'[si],X,330);x.fillStyle='rgba(255,246,230,.9)';x.font='36px Georgia,serif';s.forEach((k,i)=>x.fillText((a.sides.slice(0,si).reduce((n,q)=>n+q.length,0)+i+1)+'.  '+k.t,X,392+i*58))});
- x.font='20px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.4)';if(!a.sides.flat().some(k=>k.src))x.fillText('Audio placeholder: recordings to be added',90,850);return tex(c)}
+ x.fillStyle='rgba(255,246,230,.92)';x.font='italic 92px Georgia,serif';x.fillText(a.n,90,155);x.font='28px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.6)';x.fillText('D’CLAIR LITTLE RECORD STORE',90,210);
+ a.sides.forEach((s,si)=>{if(!s.length)return;const X=90+si*770;x.font='28px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.55)';x.fillText('SIDE '+'AB'[si],X,330);x.fillStyle='rgba(255,246,230,.9)';x.font='41px Georgia,serif';s.forEach((k,i)=>x.fillText((a.sides.slice(0,si).reduce((n,q)=>n+q.length,0)+i+1)+'.  '+k.t,X,396+i*67))});
+ x.font='23px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.4)';if(!a.sides.flat().some(k=>k.src))x.fillText('Audio placeholder: recordings to be added',90,850);return tex(c)}
 function setArt(i){const a=ALBUMS[i],src=covers[i].m.material[4].map.image,h=src.width*9/16,[c,x]=cv(1600,900);if(a.fit){x.fillStyle='#fff';x.fillRect(0,0,1600,900);x.drawImage(src,0,0,src.width,src.height,350,0,900,900)}else x.drawImage(src,0,(src.height-h)/2,src.width,h,0,0,1600,900);
  const f=tex(c),b=backW(a);[artF,artB].forEach((m,j)=>{const o=m.material.map;if(o)o.dispose();m.material.map=m.material.emissiveMap=j?b:f;m.material.needsUpdate=true})}
 
@@ -258,7 +258,7 @@ let last=performance.now();
  if(stage==='browse'){camP.set(0,2.5,Math.max(7.6,4.6/(.728*asp)));camT.set(0,1.5,0);camU.set(0,1,0)}
  else if(stage==='inspect'||stage==='open'){camP.set(pull*.5,2.0,2.3+Math.max(5,3.9/(.728*asp))+pull*.5);camT.set(pull*.5,1.65,2.3);camU.set(0,1,0);zm+=(zT-zm)*(1-Math.exp(-dt*8));const lim=Math.max(0,(zm-1))*1.1;zx=Math.max(-lim,Math.min(lim,zx));zy=Math.max(-lim*.7,Math.min(lim*.7,zy));camP.x=camT.x+(camP.x-camT.x)/zm+zx;camP.y=camT.y+(camP.y-camT.y)/zm+zy;camP.z=camT.z+(camP.z-camT.z)/zm;camT.x+=zx;camT.y+=zy}
  
- else{const dP=Math.max(12.1,12.6/asp);camP.set(C.x,dP,-1.499);camT.set(C.x,0,-1.5);camU.set(0,0,-1)}
+ else{const dP=Math.max(12.1,9.1/asp);camP.set(C.x,dP,-1.499);camT.set(C.x,0,-1.5);camU.set(0,0,-1)}
  cam.position.lerp(camP,rm?1:1-Math.exp(-dt*2.2));curT.lerp(camT,rm?1:1-Math.exp(-dt*2.6));cam.up.lerp(camU,1-Math.exp(-dt*2.4)).normalize();cam.lookAt(curT);
  {const dv=document.getElementById('dev'),W=innerWidth,H=innerHeight,ar=2474/2576;let bw=W,bh=H,bl=0,bt=0;const w=Math.min(1,Math.max(0,(lt-.05)/.9)),e=w*w*(3-2*w);
  if(e>.001){cam.updateMatrixWorld(true);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of[[C.x-2.54,-5.3],[C.x+2.54,-5.3],[C.x-2.54,2.24],[C.x+2.54,2.24]]){const p=new THREE.Vector3(q[0],.4,q[1]).project(cam),sx=(p.x+1)/2*W,sy=(1-p.y)/2*H;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}const pd=.05*(y1-y0);x0-=pd;x1+=pd;y0-=pd;y1+=pd;bl+=(x0-bl)*e;bt+=(y0-bt)*e;bw+=((x1-x0)-bw)*e;bh+=((y1-y0)-bh)*e}
