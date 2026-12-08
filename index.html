@@ -73,8 +73,8 @@ let gNext=0,gEnd=0,gLast=0;
 function glitchTick(n,k){if(!ALBUMS.some(a=>a._b))return;const on=stage==='browse'||stage==='inspect';const pl=stage==='fly'||stage==='side'||stage==='ready';
  if((on||pl)&&!rm){ if(n>gEnd&&n>gNext){gEnd=n+260+Math.random()*320;gNext=gEnd+1800+Math.random()*3500;gLast=0}
   if(n<gEnd){if(n-gLast>85){gLast=n;ALBUMS.forEach(a=>glitchPaint(a,.45+Math.random()*.55))}}else if(gLast){gLast=0;ALBUMS.forEach(a=>glitchPaint(a,0))}}
- ALBUMS.forEach((a,i)=>{const b=a._b,cd=a._c;if(!b)return;const c=covers[i],gp=c.g.position,vis=on&&c.g.visible;b.op+=((vis?1:0)-b.op)*Math.min(1,k*1.6);b.mat.opacity=b.op;b.m.visible=b.op>.01;
-  if(b.m.visible){const ty=stage==='inspect'?0:c.g.rotation.y;b.ry+=(ty-b.ry)*Math.min(1,k*2);b.m.rotation.y=b.ry;b.mat.depthTest=stage!=='inspect';b.m.position.set(gp.x+Math.sin(b.ry)*.16,gp.y+1.5,gp.z+Math.cos(b.ry)*.16)}
+ ALBUMS.forEach((a,i)=>{const b=a._b,cd=a._c;if(!b)return;const c=covers[i],gp=c.g.position,vis=on&&c.g.visible&&(stage!=='inspect'||i===sel);b.op+=((vis?1:0)-b.op)*Math.min(1,k*1.6);b.mat.opacity=b.op;b.m.visible=b.op>.01;
+  if(b.m.visible){const ty=stage==='inspect'&&i===sel?0:c.g.rotation.y;b.ry+=(ty-b.ry)*Math.min(1,k*2);b.m.rotation.y=b.ry;b.mat.depthTest=!(stage==='inspect'&&i===sel);b.m.position.set(gp.x+Math.sin(b.ry)*.16,gp.y+1.5,gp.z+Math.cos(b.ry)*.16)}
   const front=Math.max(0,Math.cos(art.rotation.z)),want=pl&&i===sel&&art.visible?Math.pow(front,3)*Math.min(1,art.scale.x):0;cd.op+=(want-cd.op)*Math.min(1,k*3);cd.mat.opacity=cd.op;cd.m.visible=cd.op>.01;cd.mat.depthTest=false;
   if(cd.m.visible)cd.m.position.set(art.position.x,art.position.y+.07,art.position.z)})}
 function coverTex(a){const SZ=a.img?1536:512,[c,x]=cv(SZ,SZ);x.scale(SZ/512,SZ/512);const g=x.createLinearGradient(0,0,0,512);a.c.slice(0,3).forEach((k,i)=>g.addColorStop(i/2.4,k));g.addColorStop(1,a.c[3]);x.fillStyle=g;x.fillRect(0,0,512,512);
