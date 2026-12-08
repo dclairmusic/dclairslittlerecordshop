@@ -72,12 +72,19 @@ function woodTex(){const[c,x]=cv(1024,512);for(let i=0;i<8;i++){x.fillStyle=`hsl
  for(let i=0;i<900;i++){x.strokeStyle=`rgba(${Math.random()<.5?'0,0,0':'255,190,120'},${Math.random()*.1})`;const y=Math.random()*512;x.beginPath();x.moveTo(Math.random()*1024,y);x.lineTo(Math.random()*1024,y+Math.random()*4-2);x.stroke()}
  x.fillStyle='rgba(0,0,0,.65)';for(let i=0;i<8;i++)x.fillRect(0,i*64,1024,2);const t=tex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2.5,1.4);return t}
 
-function backTex(a){if(a.backImg){const[c,x]=cv(1536,1536);x.fillStyle='#181818';x.fillRect(0,0,1536,1536);const t=tex(c),im=new Image();im.onload=()=>{x.drawImage(im,0,0,1536,1536);t.needsUpdate=true};im.src=a.backImg;return t}const BS=a.note?2:1,[c,x]=cv(512*BS,512*BS);x.scale(BS,BS);const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,a.c[3]);g.addColorStop(1,a.c[0]);x.fillStyle=g;x.fillRect(0,0,512,512);
- for(let i=0;i<2200;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.07})`;x.fillRect(Math.random()*512,Math.random()*512,1.5,1.5)}
- x.fillStyle='rgba(255,246,230,.92)';x.font='italic 38px Georgia,serif';x.fillText(a.n,34,70);x.font='13px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.6)';x.fillText('D’CLAIR LITTLE RECORD STORE',34,98);
- a.sides.forEach((s,si)=>{if(!s.length)return;x.font='13px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.55)';x.fillText('SIDE '+'AB'[si],34,160+si*130);x.fillStyle='rgba(255,246,230,.9)';x.font='17px Georgia,serif';s.forEach((k,i)=>x.fillText((a.sides.slice(0,si).reduce((n,q)=>n+q.length,0)+i+1)+'.  '+k.t,34,188+si*130+i*26))});
- x.font='12px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.4)';if(!a.sides.flat().some(k=>k.src))x.fillText('Audio placeholder: recordings to be added',34,486);
- if(a.note){x.fillStyle='#fff';x.fillRect(0,256-19,512,38);}return tex(c)}
+const BACK_ARTIST='Tom’s White Garden',BSYM=['§','¶','†','‡','&','※','№','⁂','*','◊'];
+/* Back-of-sleeve design (follows Half Dressed Tree): dark square, title + album top-left, one big symbol in the middle, thin rule, two-column tracklist bottom-left. Edit a.artist / a.sym on an album to override. */
+function drawBack(x,W,H,a){const K=W/H>1.5?1.35:1,F='"Times New Roman",Times,"Libre Caslon Text",Georgia,serif',ai=ALBUMS.indexOf(a),L='rgba(238,234,226,';
+ x.fillStyle='#1a1a1a';x.fillRect(0,0,W,H);
+ x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=L+'.94)';
+ x.font=Math.round(H*.056*K)+'px '+F;x.fillText(a.artist||(a.n==='Half Dressed Tree'?'Tom’s White Garden':a.n==='All it takes'?'Tom Brando':'D’Clair'),W*.02,H*.078*K);
+ x.font=Math.round(H*.036*K)+'px '+F;x.fillStyle=L+'.88)';x.fillText(a.n,W*.024,H*.118*K);
+ const sym=a.sym||BSYM[(ai<0?0:ai)%BSYM.length];x.font=Math.round(H*.3)+'px '+F;x.textAlign='center';x.textBaseline='alphabetic';
+ const m=x.measureText(sym),asc=m.actualBoundingBoxAscent||H*.2,dsc=m.actualBoundingBoxDescent||0;x.fillStyle=L+'.95)';x.fillText(sym,W*.5,H*.45+(asc-dsc)/2);
+ x.fillStyle=L+'.7)';x.fillRect(0,H*(.835-(K-1)*.1),W,Math.max(1,H*.0016));
+ const tr=a.sides.flat().map(k=>k.t),fs=Math.round(H*.024*K);x.font=fs+'px '+F;x.textAlign='left';x.fillStyle=L+'.9)';
+ let X=W*.02;for(let c=0;c*5<tr.length;c++){const col=tr.slice(c*5,c*5+5);col.forEach((t,r)=>x.fillText(t,X,H*(.874-(K-1)*.1)+r*H*.0262*K));X+=Math.max(W*.16,Math.max(...col.map(t=>x.measureText(t).width))+W*.04)}}
+function backTex(a){if(a.backImg){const[c,x]=cv(1536,1536);x.fillStyle='#181818';x.fillRect(0,0,1536,1536);const t=tex(c),im=new Image();im.onload=()=>{x.drawImage(im,0,0,1536,1536);t.needsUpdate=true};im.src=a.backImg;return t}const[c,x]=cv(1536,1536);drawBack(x,1536,1536,a);return tex(c)}
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 function stripTex(){const[c,x]=cv(1536,192);x.fillStyle='#f3f1ec';x.beginPath();x.moveTo(0,96);x.lineTo(38,34);x.lineTo(1536,34);x.lineTo(1536,158);x.lineTo(38,158);x.closePath();x.fill();
  x.strokeStyle='#7d7b76';x.lineWidth=3;x.stroke();x.lineWidth=2.5;
@@ -158,11 +165,7 @@ const aGeo=m=>{const g=new THREE.ShapeGeometry(aShape,10),p=g.attributes.positio
 const aMat=s=>new THREE.MeshPhysicalMaterial({side:s,roughness:.45,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.3,emissive:0xffffff,emissiveIntensity:.45});
 const artF=new THREE.Mesh(aGeo(false),aMat(THREE.FrontSide)),artB=new THREE.Mesh(aGeo(true),aMat(THREE.BackSide)),artM=[artF,artB];artF.position.y=.028;artB.position.y=-.028;
 {const eg=new THREE.ExtrudeGeometry(aShape,{depth:.054,bevelEnabled:false,curveSegments:10});eg.rotateX(-Math.PI/2);eg.translate(0,-.027,0);art.add(new THREE.Mesh(eg,new THREE.MeshStandardMaterial({color:0x1b1a17,roughness:.5})),artF,artB)}
-function backW(a){const[c,x]=cv(1600,900);const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,a.c[3]);g.addColorStop(1,a.c[0]);x.fillStyle=g;x.fillRect(0,0,1600,900);
- for(let i=0;i<5000;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.07})`;x.fillRect(Math.random()*1600,Math.random()*900,2,2)}
- x.fillStyle='rgba(255,246,230,.92)';x.font='italic 92px Georgia,serif';x.fillText(a.n,90,155);x.font='28px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.6)';x.fillText('D’CLAIR LITTLE RECORD STORE',90,210);
- a.sides.forEach((s,si)=>{if(!s.length)return;const X=90+si*770;x.font='28px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.55)';x.fillText('SIDE '+'AB'[si],X,330);x.fillStyle='rgba(255,246,230,.9)';x.font='41px Georgia,serif';s.forEach((k,i)=>x.fillText((a.sides.slice(0,si).reduce((n,q)=>n+q.length,0)+i+1)+'.  '+k.t,X,396+i*67))});
- x.font='23px "Courier New",monospace';x.fillStyle='rgba(255,246,230,.4)';if(!a.sides.flat().some(k=>k.src))x.fillText('Audio placeholder: recordings to be added',90,850);return tex(c)}
+function backW(a){const[c,x]=cv(1600,900);drawBack(x,1600,900,a);return tex(c)}
 function setArt(i){const a=ALBUMS[i],src=covers[i].m.material[4].map.image,h=src.width*9/16,[c,x]=cv(1600,900);if(a.fit){x.fillStyle='#fff';x.fillRect(0,0,1600,900);x.drawImage(src,0,0,src.width,src.height,350,0,900,900)}else x.drawImage(src,0,(src.height-h)/2,src.width,h,0,0,1600,900);
  const f=tex(c),b=backW(a);[artF,artB].forEach((m,j)=>{const o=m.material.map;if(o)o.dispose();m.material.map=m.material.emissiveMap=j?b:f;m.material.needsUpdate=true})}
 
