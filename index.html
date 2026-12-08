@@ -72,17 +72,19 @@ function woodTex(){const[c,x]=cv(1024,512);for(let i=0;i<8;i++){x.fillStyle=`hsl
  for(let i=0;i<900;i++){x.strokeStyle=`rgba(${Math.random()<.5?'0,0,0':'255,190,120'},${Math.random()*.1})`;const y=Math.random()*512;x.beginPath();x.moveTo(Math.random()*1024,y);x.lineTo(Math.random()*1024,y+Math.random()*4-2);x.stroke()}
  x.fillStyle='rgba(0,0,0,.65)';for(let i=0;i<8;i++)x.fillRect(0,i*64,1024,2);const t=tex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2.5,1.4);return t}
 
+const BPAL={'Lights':['#071222','#f1e6d8','#e9803d'],'To Colour':['#e9eae3','#250909','#8a1410'],'All it takes':['#ffffff','#1a1917','#1a1917'],'Analogic Love':['#14100e','#d0c8bc','#b8232d'],'Something’s Gonna Change, Boy':['#000000','#ff8a7a','#d11f00'],'Cobalto Blue':['#1b2a5c','#cfdcf0','#d9a441'],'Flores de Inverno':['#efe7da','#2b2a22','#6f7d3c']};
+const bhx=(h,al)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${al})`};
 const BACK_ARTIST='Tom’s White Garden',BSYM=['§','¶','†','‡','&','※','№','⁂','*','◊'];
 /* Back-of-sleeve design (follows Half Dressed Tree): dark square, title + album top-left, one big symbol in the middle, thin rule, two-column tracklist bottom-left. Edit a.artist / a.sym on an album to override. */
-function drawBack(x,W,H,a){const K=W/H>1.5?1.35:1,F='"Times New Roman",Times,"Libre Caslon Text",Georgia,serif',ai=ALBUMS.indexOf(a),L='rgba(238,234,226,';
- x.fillStyle='#1a1a1a';x.fillRect(0,0,W,H);
- x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=L+'.94)';
+function drawBack(x,W,H,a){const K=W/H>1.5?1.35:1,F='"Times New Roman",Times,"Libre Caslon Text",Georgia,serif',ai=ALBUMS.indexOf(a),P=BPAL[a.n]||['#1a1a1a','#eeeae2','#eeeae2'],L={bg:P[0],a:v=>bhx(P[1],v)};
+ x.fillStyle=P[0];x.fillRect(0,0,W,H);
+ x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=bhx(P[1],.94);
  x.font=Math.round(H*.056*K)+'px '+F;x.fillText(a.artist||(a.n==='Half Dressed Tree'?'Tom’s White Garden':a.n==='All it takes'?'Tom Brando':'D’Clair'),W*.02,H*.078*K);
- x.font=Math.round(H*.036*K)+'px '+F;x.fillStyle=L+'.88)';x.fillText(a.n,W*.024,H*.118*K);
- const sym=a.sym||BSYM[(ai<0?0:ai)%BSYM.length];x.font=Math.round(H*.3)+'px '+F;x.textAlign='center';x.textBaseline='alphabetic';
- const m=x.measureText(sym),asc=m.actualBoundingBoxAscent||H*.2,dsc=m.actualBoundingBoxDescent||0;x.fillStyle=L+'.95)';x.fillText(sym,W*.5,H*.45+(asc-dsc)/2);
- x.fillStyle=L+'.7)';x.fillRect(0,H*(.835-(K-1)*.1),W,Math.max(1,H*.0016));
- const tr=a.sides.flat().map(k=>k.t),fs=Math.round(H*.024*K);x.font=fs+'px '+F;x.textAlign='left';x.fillStyle=L+'.9)';
+ x.font=Math.round(H*.036*K)+'px '+F;x.fillStyle=bhx(P[1],.88);x.fillText(a.n,W*.024,H*.118*K);
+ const sym=a.sym||BSYM[(ai<0?0:ai)%BSYM.length];x.font=Math.round(H*.225)+'px '+F;x.textAlign='center';x.textBaseline='alphabetic';
+ const m=x.measureText(sym),asc=m.actualBoundingBoxAscent||H*.2,dsc=m.actualBoundingBoxDescent||0;x.fillStyle=bhx(P[2],1);x.fillText(sym,W*.5,H*.45+(asc-dsc)/2);
+ x.fillStyle=bhx(P[1],.7);x.fillRect(0,H*(.835-(K-1)*.1),W,Math.max(1,H*.0016));
+ const tr=a.sides.flat().map(k=>k.t),fs=Math.round(H*.024*K);x.font=fs+'px '+F;x.textAlign='left';x.fillStyle=bhx(P[1],.9);
  let X=W*.02;for(let c=0;c*5<tr.length;c++){const col=tr.slice(c*5,c*5+5);col.forEach((t,r)=>x.fillText(t,X,H*(.874-(K-1)*.1)+r*H*.0262*K));X+=Math.max(W*.16,Math.max(...col.map(t=>x.measureText(t).width))+W*.04)}}
 function backTex(a){if(a.backImg){const[c,x]=cv(1536,1536);x.fillStyle='#181818';x.fillRect(0,0,1536,1536);const t=tex(c),im=new Image();im.onload=()=>{x.drawImage(im,0,0,1536,1536);t.needsUpdate=true};im.src=a.backImg;return t}const[c,x]=cv(1536,1536);drawBack(x,1536,1536,a);return tex(c)}
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
