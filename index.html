@@ -405,8 +405,8 @@ function bgmPick(){const all=[];ALBUMS.forEach(a=>(a.tr||[]).forEach(t=>{if(t.sr
 function bgmNext(){if(!bgmOn)return;const s=bgmPick();if(!s)return;bgmLast=s;bgm.src=s;bgm.volume=0;bgm.play().catch(()=>{});bgmFade(.55)}
 function bgmFade(to,done){clearInterval(bgmFd);bgmFd=setInterval(()=>{const v=bgm.volume,d=to-v;if(Math.abs(d)<.03){bgm.volume=to;clearInterval(bgmFd);done&&done()}else bgm.volume=Math.max(0,Math.min(1,v+Math.sign(d)*.03))},60)}
 bgm.addEventListener('ended',bgmNext);bgm.addEventListener('error',()=>{if(bgmOn)setTimeout(bgmNext,400)});
-function bgmStart(){bgmOn=true;bgmNext()}
-function bgmStop(){bgmOn=false;bgmFade(0,()=>{if(!bgmOn)bgm.pause()})}
+let bgmPt=0;function bgmStart(){bgmOn=true;clearTimeout(bgmPt);bgmNext()}
+function bgmStop(){bgmOn=false;clearTimeout(bgmPt);bgmFade(0);bgmPt=setTimeout(()=>{if(!bgmOn){clearInterval(bgmFd);bgm.pause()}},900)}
 function playGame(){if(gameOpen||stage!=='inspect'||!A().cart)return;gameOpen=true;try{stopAudio()}catch(e){}bgmStart();
  gameEl.style.display='block';gf.onload=()=>{try{gf.focus();gf.contentWindow.focus()}catch(e){}};gf.src='game.html';requestAnimationFrame(()=>requestAnimationFrame(()=>gameEl.classList.add('on')))}
 function ejectGame(){if(!gameOpen)return;gameOpen=false;bgmStop();cartDT=0;gameEl.classList.remove('on');setTimeout(()=>{if(!gameOpen){gameEl.style.display='none';gf.src='about:blank'}},750)}
