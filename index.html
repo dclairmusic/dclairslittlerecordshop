@@ -403,11 +403,13 @@ function bookClick(){const c=covers[sel],b=c.m.userData.book;if(!b)return;const 
 /* background music while the game runs: random track from the catalogue, then another, until eject */
 const bgm=new Audio();bgm.preload='auto';let bgmOn=false,bgmLast='',bgmFd=0;
 function bgmPick(){const all=[];ALBUMS.forEach(a=>(a.tr||[]).forEach(t=>{if(t.src&&t.src!==bgmLast)all.push(t.src)}));return all[Math.floor(Math.random()*all.length)]}
-function bgmNext(){if(!bgmOn)return;const s=bgmPick();if(!s)return;bgmLast=s;bgm.src=s;bgm.volume=0;bgm.play().catch(()=>{});bgmFade(.55)}
+function bgmNext(){if(!bgmOn)return;const s=bgmPick();if(!s)return;bgmLast=s;bgm.muted=false;bgm.src=s;bgm.volume=0;bgm.play().catch(()=>{});bgmFade(.55)}
 function bgmFade(to,done){clearInterval(bgmFd);bgmFd=setInterval(()=>{const v=bgm.volume,d=to-v;if(Math.abs(d)<.03){bgm.volume=to;clearInterval(bgmFd);done&&done()}else bgm.volume=Math.max(0,Math.min(1,v+Math.sign(d)*.03))},60)}
 bgm.addEventListener('ended',bgmNext);bgm.addEventListener('error',()=>{if(bgmOn)setTimeout(bgmNext,400)});
 let bgmPt=0;function bgmStart(){bgmOn=true;clearTimeout(bgmPt);bgmNext()}
-function bgmStop(){bgmOn=false;clearTimeout(bgmPt);bgmFade(0);bgmPt=setTimeout(()=>{if(!bgmOn){clearInterval(bgmFd);bgm.pause()}},900)}
+function bgmStop(){bgmOn=false;clearTimeout(bgmPt);bgmFade(0);bgmPt=setTimeout(bgmKill,900)}
+function bgmKill(){if(bgmOn)return;clearInterval(bgmFd);try{bgm.muted=true;bgm.pause();bgm.removeAttribute('src');bgm.load()}catch(e){}}
+setInterval(()=>{if(!gameOpen&&!bgmOn&&(!bgm.paused||bgm.getAttribute('src')))bgmKill()},500);
 function playGame(){if(gameOpen||stage!=='inspect'||!A().cart)return;gameOpen=true;try{stopAudio()}catch(e){}bgmStart();
  gameEl.style.display='block';gf.onload=()=>{try{gf.focus();gf.contentWindow.focus()}catch(e){}};gf.src='game.html';requestAnimationFrame(()=>requestAnimationFrame(()=>gameEl.classList.add('on')))}
 function gxPlace(){if(!gameOpen)return;const g=document.getElementById('gx'),mob=innerWidth<=600;let rr=mob?122:184,tt=mob?8:10;try{const m=gf.contentDocument.getElementById('smap'),r=m&&m.getBoundingClientRect();if(r&&r.width>40&&r.left>100){rr=innerWidth-r.left+10;tt=Math.max(4,r.top)}}catch(e){}g.style.right=rr+'px';g.style.top='calc(env(safe-area-inset-top,0px) + '+tt+'px)'}setInterval(gxPlace,400);
