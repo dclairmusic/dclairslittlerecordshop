@@ -410,10 +410,11 @@ let bgmPt=0;function bgmStart(){bgmOn=true;clearTimeout(bgmPt);bgmNext()}
 function bgmStop(){bgmOn=false;clearTimeout(bgmPt);bgmFade(0);bgmPt=setTimeout(bgmKill,900)}
 function bgmKill(){if(bgmOn)return;clearInterval(bgmFd);try{bgm.muted=true;bgm.pause();bgm.removeAttribute('src');bgm.load()}catch(e){}}
 setInterval(()=>{if(!gameOpen&&!bgmOn&&(!bgm.paused||bgm.getAttribute('src')))bgmKill()},500);
-function playGame(){if(gameOpen||stage!=='inspect'||!A().cart)return;gameOpen=true;try{stopAudio()}catch(e){}bgmStart();
+let gamePause=false;const bgvEl=document.getElementById('bgv');
+function playGame(){if(gameOpen||stage!=='inspect'||!A().cart)return;gameOpen=true;setTimeout(()=>{if(gameOpen){gamePause=true;try{bgvEl&&bgvEl.pause()}catch(e){}}},1100);try{stopAudio()}catch(e){}bgmStart();
  gameEl.style.display='block';gf.onload=()=>{try{gf.focus();gf.contentWindow.focus()}catch(e){}};gf.src='game.html';requestAnimationFrame(()=>requestAnimationFrame(()=>gameEl.classList.add('on')))}
 function gxPlace(){if(!gameOpen)return;const g=document.getElementById('gx'),mob=innerWidth<=600;let rr=mob?122:184,tt=mob?8:10;try{const m=gf.contentDocument.getElementById('smap'),r=m&&m.getBoundingClientRect();if(r&&r.width>40&&r.left>100){rr=innerWidth-r.left+10;tt=Math.max(4,r.top)}}catch(e){}g.style.right=rr+'px';g.style.top='calc(env(safe-area-inset-top,0px) + '+tt+'px)'}setInterval(gxPlace,400);
-function ejectGame(){if(!gameOpen)return;gameOpen=false;bgmStop();cartDT=0;gameEl.classList.remove('on');setTimeout(()=>{if(!gameOpen){gameEl.style.display='none';gf.src='about:blank'}},750)}
+function ejectGame(){if(!gameOpen)return;gameOpen=false;gamePause=false;try{bgvEl&&bgvEl.play().catch(()=>{})}catch(e){}bgmStop();cartDT=0;gameEl.classList.remove('on');setTimeout(()=>{if(!gameOpen){gameEl.style.display='none';gf.src='about:blank'}},750)}
 document.getElementById('gp').addEventListener('click',playGame);document.getElementById('gx').addEventListener('click',ejectGame);
 /* slot below the cartridge: appears when the cartridge is inspected, drag the cart down into it */
 let cartD=0,cartDT=0,slotP=0,slotG=null;const CD_MAX=2.6,CD_GAP=.42,slotV=new THREE.Vector3(),arEl=document.getElementById('ar');
@@ -439,7 +440,7 @@ function needleHint(){const show=stage==='ready'&&ns==='rest'&&!(drag&&drag.k===
  if(out){x=fr.right+16}else{x=tx-w+12;const cb=document.getElementById('ctl').getBoundingClientRect();y=(cb.height?(fr.bottom+cb.top)/2:fr.bottom+30)-h/2-2}
  nhEl.style.transform='translate('+Math.round(Math.max(6,Math.min(innerWidth-w-6,x)))+'px,'+Math.round(Math.max(6,Math.min(innerHeight-h-6,y)))+'px)';nhEl.classList.add('on')}
 makeBars();
-(function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1e3);last=n;const k=1-Math.exp(-dt*(rm?30:3.2));
+(function loop(n){requestAnimationFrame(loop);if(gamePause){last=n;return}const dt=Math.min(.05,(n-last)/1e3);last=n;const k=1-Math.exp(-dt*(rm?30:3.2));
  if(intro&&((stage!=='inspect'&&stage!=='browse')||sel!==0||Math.abs(insRy)>.35||Math.abs(insT)>.1))intro=false;document.getElementById('insp').style.visibility=intro?'hidden':'visible';
  if(stage==='inspect'&&Math.abs(insRy)>1.2||stage==='open')turned=true;covers.forEach((c,i)=>{c.g.visible=!((stage==='fly'||stage==='side'||stage==='ready')&&i!==sel&&lt>.3);const d=i-sel,s=Math.sign(d),a=Math.abs(d);let x=d?s*(2.5+(a-1)*1.1):0,z=d?-a*.3:.9,ry=d?-s*1.05:0,y=0;
   if(stage!=='browse'){if(i===sel){if(stage==='inspect'||stage==='open'){x=stage==='open'?S0:0;z=2.3;y=.15+Math.sin(n/900)*.06}else{x=-1.9;z=1}ry=0}else{z-=3;y=-.2}}
